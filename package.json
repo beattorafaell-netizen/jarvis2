@@ -1,0 +1,25 @@
+{
+  "name": "jarvis-assistant",
+  "version": "1.0.0",
+  "description": "Assistente de voz estilo JARVIS - Versão 1",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": ["jarvis", "assistant", "voice", "electron"],
+  "author": "Você",
+  "license": "MIT",
+  "dependencies": {
+    "electron": "^28.0.0",
+    "say": "^0.16.0",
+    "fs-extra": "^11.2.0",
+    "open": "^9.1.0",
+    "node-record-lpcm16": "^1.0.1",
+    "mic": "^2.1.2",
+    "node-wav": "^0.0.2",
+    "axios": "^1.6.0",
+    "glob": "^10.3.0"
+  },
+  "devDependencies": {}
+}

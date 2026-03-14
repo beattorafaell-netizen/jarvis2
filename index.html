@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>JARVIS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     CANVAS DE PARTÍCULAS (background animado)
+══════════════════════════════════════════════════════════════ -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ══════════════════════════════════════════════════════════
+     BARRA DE TÍTULO CUSTOMIZADA
+══════════════════════════════════════════════════════════════ -->
+<header class="titlebar" id="titlebar">
+  <div class="tb-left">
+    <div class="tb-logo">
+      <svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,8 22,16 12,22 2,16 2,8" stroke="currentColor" stroke-width="1.5"/><polygon points="12,6 18,9.5 18,14.5 12,18 6,14.5 6,9.5" fill="currentColor" opacity=".2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
+    </div>
+    <span class="tb-name">JARVIS</span>
+    <span class="tb-ver">v1.0</span>
+    <div class="tb-sep"></div>
+    <span class="tb-status" id="tb-status">SISTEMA PRONTO</span>
+  </div>
+  <div class="tb-right">
+    <span class="tb-clock" id="tb-clock"></span>
+    <button class="tb-btn" id="btn-min">─</button>
+    <button class="tb-btn" id="btn-max">⬜</button>
+    <button class="tb-btn tb-close" id="btn-close">✕</button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════
+     APP PRINCIPAL
+══════════════════════════════════════════════════════════════ -->
+<div class="app">
+
+  <!-- ── SIDEBAR ESQUERDA ─────────────────────────────────── -->
+  <aside class="sidebar">
+
+    <!-- Avatar / Orbe central -->
+    <div class="orb-wrap">
+      <div class="orb-halo halo-3"></div>
+      <div class="orb-halo halo-2"></div>
+      <div class="orb-halo halo-1"></div>
+      <div class="orb" id="orb">
+        <div class="orb-inner">
+          <svg class="orb-icon" viewBox="0 0 24 24" fill="none">
+            <polygon points="12,2 22,8 22,16 12,22 2,16 2,8" stroke="currentColor" stroke-width="1.2"/>
+            <polygon points="12,6 18,9.5 18,14.5 12,18 6,14.5 6,9.5" fill="currentColor" opacity=".15"/>
+            <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="orb-scan"></div>
+      </div>
+    </div>
+
+    <div class="sidebar-title">
+      <h1>JARVIS</h1>
+      <p>Assistente Pessoal IA</p>
+    </div>
+
+    <!-- Indicadores de status -->
+    <div class="stat-grid">
+      <div class="stat-card" id="stat-voice">
+        <div class="stat-icon">🎤</div>
+        <div class="stat-info">
+          <span class="stat-label">VOZ</span>
+          <span class="stat-val" id="sv-val">PRONTO</span>
+        </div>
+        <div class="stat-dot" id="sv-dot"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🧠</div>
+        <div class="stat-info">
+          <span class="stat-label">IA</span>
+          <span class="stat-val">LOCAL</span>
+        </div>
+        <div class="stat-dot on"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💻</div>
+        <div class="stat-info">
+          <span class="stat-label">SISTEMA</span>
+          <span class="stat-val" id="sys-val">ONLINE</span>
+        </div>
+        <div class="stat-dot on"></div>
+      </div>
+    </div>
+
+    <!-- Atalhos rápidos -->
+    <div class="shortcuts">
+      <div class="section-label">⚡ ATALHOS</div>
+      <button class="shortcut" onclick="sendCmd('abrir chrome')"><span class="sc-icon">🌐</span><span>Chrome</span></button>
+      <button class="shortcut" onclick="sendCmd('abrir vscode')"><span class="sc-icon">💻</span><span>VS Code</span></button>
+      <button class="shortcut" onclick="sendCmd('abrir downloads')"><span class="sc-icon">📁</span><span>Downloads</span></button>
+      <button class="shortcut" onclick="sendCmd('abrir calculadora')"><span class="sc-icon">🔢</span><span>Calculadora</span></button>
+      <button class="shortcut" onclick="sendCmd('que horas são')"><span class="sc-icon">🕐</span><span>Horas</span></button>
+      <button class="shortcut" onclick="sendCmd('me conte uma piada')"><span class="sc-icon">😄</span><span>Piada</span></button>
+    </div>
+
+    <!-- Contador de comandos -->
+    <div class="cmd-counter">
+      <span class="counter-num" id="cmd-count">0</span>
+      <span class="counter-label">COMANDOS</span>
+    </div>
+
+  </aside>
+
+  <!-- ── ÁREA CENTRAL: CHAT ────────────────────────────────── -->
+  <main class="chat-area">
+
+    <!-- Cabeçalho do chat -->
+    <div class="chat-top">
+      <div class="chat-top-left">
+        <div class="ct-dot"></div>
+        <span class="ct-label">INTERFACE DE COMANDO</span>
+      </div>
+      <div class="chat-top-right">
+        <span class="ct-date" id="ct-date"></span>
+      </div>
+    </div>
+
+    <!-- Feed de mensagens -->
+    <div class="messages" id="messages">
+      <div class="msg-group jarvis">
+        <div class="msg-meta">
+          <div class="msg-avatar jarvis-av">
+            <svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,8 22,16 12,22 2,16 2,8" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+          </div>
+          <span class="msg-name">JARVIS</span>
+          <span class="msg-ts" id="welcome-ts"></span>
+        </div>
+        <div class="msg-bubble jarvis-bubble">
+          Sistemas inicializados. Olá! Sou o <strong>JARVIS</strong>, seu assistente pessoal.<br>
+          Clique no microfone, pressione <kbd>Espaço</kbd> ou digite um comando.
+        </div>
+      </div>
+    </div>
+
+    <!-- Área de transcrição ao vivo -->
+    <div class="live-area" id="live-area">
+      <div class="live-bars" id="live-bars">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <span class="live-text" id="live-text">ouvindo...</span>
+    </div>
+
+    <!-- Barra de input -->
+    <div class="input-dock">
+      <div class="interim-preview" id="interim"></div>
+
+      <div class="input-row">
+        <!-- Microfone -->
+        <button class="mic" id="mic" title="Segurar Espaço para falar">
+          <div class="mic-bg"></div>
+          <div class="mic-pulse" id="mic-pulse"></div>
+          <svg class="mic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
+
+        <!-- Campo de texto -->
+        <div class="field-wrap">
+          <input id="field" class="field" type="text"
+            placeholder="Digite um comando ou pergunta..."
+            autocomplete="off" spellcheck="false"/>
+          <div class="field-line"></div>
+        </div>
+
+        <!-- Enviar -->
+        <button class="send" id="send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="input-footer">
+        <span>🎤 Espaço</span>
+        <span>⏎ Enviar</span>
+        <span>Esc Parar</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── PAINEL DIREITO ────────────────────────────────────── -->
+  <aside class="right-panel">
+
+    <!-- Info do sistema -->
+    <div class="rp-section">
+      <div class="rp-title">SISTEMA</div>
+      <div class="rp-items">
+        <div class="rp-row"><span>HORA</span><span id="r-time">—</span></div>
+        <div class="rp-row"><span>DATA</span><span id="r-date">—</span></div>
+        <div class="rp-row"><span>USER</span><span id="r-user">—</span></div>
+        <div class="rp-row"><span>CMDS</span><span id="r-cmds">0</span></div>
+      </div>
+    </div>
+
+    <!-- Exemplos clicáveis -->
+    <div class="rp-section">
+      <div class="rp-title">EXEMPLOS</div>
+      <div class="examples" id="examples">
+        <div class="ex" onclick="sendCmd(this.dataset.cmd)" data-cmd="abrir chrome">"abrir chrome"</div>
+        <div class="ex" onclick="sendCmd(this.dataset.cmd)" data-cmd="abrir downloads">"abrir downloads"</div>
+        <div class="ex" onclick="sendCmd(this.dataset.cmd)" data-cmd="procurar arquivo relatório">"procurar relatório"</div>
+        <div class="ex" onclick="sendCmd(this.dataset.cmd)" data-cmd="fechar notepad">"fechar notepad"</div>
+        <div class="ex" onclick="sendCmd(this.dataset.cmd)" data-cmd="aumentar volume">"aumentar volume"</div>
+        <div class="ex" onclick="sendCmd(this.dataset.cmd)" data-cmd="que horas são">"que horas são"</div>
+        <div class="ex" onclick="sendCmd(this.dataset.cmd)" data-cmd="qual é meu ip">"qual é meu ip"</div>
+        <div class="ex" onclick="sendCmd(this.dataset.cmd)" data-cmd="calcular 250 mais 178">"calcular 250+178"</div>
+        <div class="ex" onclick="sendCmd(this.dataset.cmd)" data-cmd="me conte uma piada">"me conte uma piada"</div>
+        <div class="ex" onclick="sendCmd(this.dataset.cmd)" data-cmd="quanta memória ram">"quanta memória ram"</div>
+      </div>
+    </div>
+
+    <!-- Log de eventos -->
+    <div class="rp-section rp-flex">
+      <div class="rp-title">LOG</div>
+      <div class="log" id="log"></div>
+    </div>
+
+    <!-- Botões de ação -->
+    <div class="rp-section">
+      <button class="action-btn" onclick="clearChat()">↺ Limpar chat</button>
+      <button class="action-btn danger" onclick="stopVoice()">⬛ Parar voz</button>
+    </div>
+
+  </aside>
+
+</div><!-- .app -->
+
+<script src="renderer.js"></script>
+</body>
+</html>

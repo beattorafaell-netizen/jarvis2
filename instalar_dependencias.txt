@@ -1,0 +1,256 @@
+==============================================================
+         JARVIS v1.0 — GUIA COMPLETO DE INSTALAÇÃO
+              100% Gratuito · 100% Local · Windows
+==============================================================
+
+ÍNDICE:
+  [1] Instalar Node.js
+  [2] Preparar o projeto
+  [3] Instalar dependências
+  [4] Rodar o JARVIS
+  [5] Configurar voz em português
+  [6] Solução de problemas
+  [7] Estrutura de arquivos
+  [8] Atalhos de teclado
+
+──────────────────────────────────────────────────────────────
+[1] INSTALAR NODE.JS
+──────────────────────────────────────────────────────────────
+
+  Acesse: https://nodejs.org
+  Baixe a versão LTS (recomendado: 20.x ou superior)
+  Instale normalmente (Next → Next → Finish)
+
+  Verifique a instalação:
+
+    node --version
+    npm --version
+
+  Se aparecer algo como "v20.x.x", está correto.
+
+
+──────────────────────────────────────────────────────────────
+[2] PREPARAR O PROJETO
+──────────────────────────────────────────────────────────────
+
+  Opção A — Criar a pasta e copiar os arquivos:
+
+    mkdir jarvis
+    cd jarvis
+
+  Depois copie todos os arquivos do projeto para esta pasta.
+
+  Opção B — Se já tem a pasta pronta:
+
+    cd C:\caminho\ate\jarvis
+
+
+──────────────────────────────────────────────────────────────
+[3] INSTALAR DEPENDÊNCIAS (copie e cole este bloco)
+──────────────────────────────────────────────────────────────
+
+npm install
+
+  Isso instala tudo automaticamente usando o package.json.
+
+  Se preferir instalar manualmente:
+
+npm install electron@28
+npm install say
+npm install fs-extra
+npm install open
+npm install node-record-lpcm16
+npm install mic
+npm install node-wav
+npm install axios
+npm install glob
+
+
+──────────────────────────────────────────────────────────────
+[4] RODAR O JARVIS
+──────────────────────────────────────────────────────────────
+
+  Iniciar normalmente:
+
+    npm start
+
+  Iniciar com console de debug (DevTools):
+
+    npm run dev
+
+
+──────────────────────────────────────────────────────────────
+[5] CONFIGURAR VOZ EM PORTUGUÊS (IMPORTANTE)
+──────────────────────────────────────────────────────────────
+
+  Para o Jarvis falar em português, instale a voz PT-BR:
+
+  Windows 10:
+    Configurações → Hora e Idioma → Idioma
+    → Adicionar idioma → Português (Brasil)
+    → Baixar o pacote de reconhecimento de fala
+
+  Windows 11:
+    Configurações → Hora e Idioma → Fala
+    → Adicionar vozes → Português (Brasil)
+    → Baixar "Microsoft Maria" ou "Microsoft Francisca"
+
+  Vozes recomendadas:
+    ✔ Microsoft Maria Desktop  (padrão no voice.js)
+    ✔ Microsoft Francisca Desktop
+    ✔ Microsoft Daniel Desktop (masculino)
+
+  Para ver as vozes instaladas (PowerShell):
+    Add-Type -AssemblyName System.Speech
+    (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | ForEach-Object { $_.VoiceInfo.Name }
+
+
+──────────────────────────────────────────────────────────────
+[6] SOLUÇÃO DE PROBLEMAS
+──────────────────────────────────────────────────────────────
+
+  PROBLEMA: "electron" não reconhecido
+  SOLUÇÃO:
+    npx electron .
+    ou
+    npm install -g electron
+
+  ──────────────────────────────────────────────────────────
+  PROBLEMA: Erro ao instalar node-record-lpcm16
+  SOLUÇÃO:
+    Execute o PowerShell como Administrador e rode:
+    npm install -g windows-build-tools
+    Depois tente novamente: npm install
+
+  ──────────────────────────────────────────────────────────
+  PROBLEMA: Voz fala em inglês
+  SOLUÇÃO:
+    Instale o pacote de idioma PT-BR (passo 5 acima)
+    Abra voice.js e verifique se a linha:
+    voice: 'Microsoft Maria Desktop'
+    corresponde a uma voz instalada no seu sistema.
+
+  ──────────────────────────────────────────────────────────
+  PROBLEMA: Microfone não funciona / sem reconhecimento
+  SOLUÇÃO:
+    1. Permita acesso ao microfone quando solicitado
+    2. Windows → Configurações → Privacidade e Segurança
+       → Microfone → Ativar "Permitir apps acessar microfone"
+    3. Teste o microfone no Gravador de Voz do Windows
+
+  ──────────────────────────────────────────────────────────
+  PROBLEMA: Tela preta ao abrir
+  SOLUÇÃO:
+    Aguarde 10 segundos (primeira inicialização é mais lenta)
+    Se persistir: npm run dev (abre o DevTools para ver erros)
+
+  ──────────────────────────────────────────────────────────
+  PROBLEMA: Chrome/programa não abre
+  SOLUÇÃO:
+    Verifique se o programa está instalado no computador.
+    No arquivo commands.js, você pode adicionar novos programas
+    no objeto PROGRAMS com o caminho completo.
+
+  ──────────────────────────────────────────────────────────
+  PROBLEMA: npm install trava ou dá erro de rede
+  SOLUÇÃO:
+    npm config set registry https://registry.npmjs.org
+    npm cache clean --force
+    npm install
+
+
+──────────────────────────────────────────────────────────────
+[7] ESTRUTURA DE ARQUIVOS
+──────────────────────────────────────────────────────────────
+
+  jarvis/
+  ├── main.js         → Processo principal Electron
+  │                     Cria janela, gerencia comunicação
+  │
+  ├── preload.js      → Ponte segura Node ↔ Browser
+  │                     Expõe APIs sem riscos de segurança
+  │
+  ├── commands.js     → Interpretador de comandos
+  │                     +50 programas mapeados
+  │                     Intents: abrir, buscar, fechar, volume
+  │
+  ├── voice.js        → Text-to-Speech (Jarvis fala)
+  │                     Usa voz nativa do Windows (gratuita)
+  │                     Sistema de fila para falas sequenciais
+  │
+  ├── fileSearch.js   → Busca de arquivos no sistema
+  │                     Algoritmo Jaccard de similaridade
+  │                     Escaneia: Desktop, Downloads, Documentos
+  │
+  ├── ai.js           → IA local (sem internet, sem Ollama)
+  │                     Base de conhecimento em português
+  │                     Matemática inline, piadas, curiosidades
+  │
+  ├── index.html      → Interface visual premium
+  │                     Layout 3 colunas responsivo
+  │
+  ├── style.css       → Design dark luxury
+  │                     Glassmorphism, gradientes âmbar/dourado
+  │                     Animações CSS puras
+  │
+  ├── renderer.js     → Lógica da interface
+  │                     Canvas de partículas animado
+  │                     Web Speech API (reconhecimento de voz)
+  │                     Histórico de mensagens, log de eventos
+  │
+  └── package.json    → Dependências e scripts
+
+
+──────────────────────────────────────────────────────────────
+[8] ATALHOS DE TECLADO
+──────────────────────────────────────────────────────────────
+
+  Espaço         → Ativar/desativar microfone
+  Enter          → Enviar mensagem digitada
+  Esc            → Parar escuta e parar a voz
+  Clique duplo   → Maximizar/restaurar janela
+
+
+──────────────────────────────────────────────────────────────
+[9] EXEMPLOS DE COMANDOS
+──────────────────────────────────────────────────────────────
+
+  ABRIR PROGRAMAS:
+    "abrir chrome"          "abrir firefox"
+    "abrir vscode"          "abrir notepad"
+    "abrir discord"         "abrir spotify"
+    "abrir steam"           "abrir calculadora"
+
+  ABRIR PASTAS:
+    "abrir downloads"       "abrir documentos"
+    "abrir desktop"         "abrir imagens"
+
+  BUSCAR ARQUIVOS:
+    "procurar arquivo relatório"
+    "encontrar meu cv"
+    "buscar planilha gastos"
+
+  CONTROLES:
+    "fechar chrome"         "fechar notepad"
+    "aumentar volume"       "diminuir volume"
+    "mutar som"
+
+  INFORMAÇÕES:
+    "que horas são"         "que dia é hoje"
+    "qual é meu ip"         "quanta memória ram"
+    "quantos processadores" "uptime do sistema"
+
+  MATEMÁTICA:
+    "calcular 250 mais 178"
+    "quanto é 15 vezes 8"
+    "calcular 1000 dividido por 4"
+
+  IA LOCAL:
+    "o que é javascript"    "o que é python"
+    "capital do brasil"     "velocidade da luz"
+    "me conte uma piada"    "me motive"
+    "uma curiosidade"       "quem é elon musk"
+
+==============================================================
+                   JARVIS v1.0 — Pronto!
+==============================================================
